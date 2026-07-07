@@ -1,34 +1,45 @@
+const UAParser = require("ua-parser-js");
 const validator = require("validator");
+
+const { redisClient } = require("../config/redis");
 
 const {
     createShortUrl,
     getUrlByShortCode,
+    incrementClicks,
 } = require("../services/url.service");
 
+const {
+    createAnalytics,
+} = require("../services/analytics.service");
+
+
+// CREATE SHORT URL
 async function shortenUrl(req, res) {
     try {
         const { originalUrl } = req.body;
 
-        // Check if URL exists
+        // CHECK IF URL EXISTS
         if (!originalUrl) {
             return res.status(400).json({
                 error: "Original URL is required",
             });
         }
 
-        // Validate URL format
+        // VALIDATE URL
         if (!validator.isURL(originalUrl)) {
             return res.status(400).json({
                 error: "Invalid URL",
             });
         }
 
-        // Create short URL
+        // CREATE SHORT URL
         const url = await createShortUrl(originalUrl);
 
         return res.status(201).json({
             shortUrl: `http://localhost:3000/${url.shortCode}`,
         });
+
     } catch (error) {
         console.error(error);
 
@@ -38,19 +49,69 @@ async function shortenUrl(req, res) {
     }
 }
 
+
+// REDIRECT URL + REDIS CACHE + ANALYTICS
 async function redirectUrl(req, res) {
     try {
         const { shortCode } = req.params;
 
+        // PARSE USER AGENT
+        const parser = new UAParser(req.headers["user-agent"]);
+
+        const browser = parser.getBrowser().name || "Unknown";
+
+        const device =
+            parser.getDevice().type || "Desktop";
+
+        // CHECK REDIS CACHE
+        const cachedUrl = await redisClient.get(`url:${shortCode}`);
+
+        // CACHE HIT
+        if (cachedUrl) {
+            console.log("Cache HIT");
+
+            // INCREMENT CLICKS
+            await incrementClicks(shortCode);
+
+            // SAVE ANALYTICS
+            await createAnalytics({
+                shortCode,
+                browser,
+                device,
+            });
+
+            return res.redirect(cachedUrl);
+        }
+
+        console.log("Cache MISS");
+
+        // FETCH FROM DATABASE
         const url = await getUrlByShortCode(shortCode);
 
+        // URL NOT FOUND
         if (!url) {
             return res.status(404).json({
                 error: "URL not found",
             });
         }
 
+        // SAVE URL IN REDIS CACHE
+        await redisClient.set(`url:${shortCode}`, url.originalUrl, {
+            EX: 3600,
+        });
+
+        // INCREMENT CLICKS
+        await incrementClicks(shortCode);
+
+        // SAVE ANALYTICS
+        await createAnalytics({
+            shortCode,
+            browser,
+            device,
+        });
+
         return res.redirect(url.originalUrl);
+
     } catch (error) {
         console.error(error);
 
@@ -59,6 +120,7 @@ async function redirectUrl(req, res) {
         });
     }
 }
+
 
 module.exports = {
     shortenUrl,

@@ -8,9 +8,21 @@ datasource db {
 }
 
 model Url {
-  id          Int      @id @default(autoincrement())
+  id Int @id @default(autoincrement())
   originalUrl String
-  shortCode   String   @unique
-  createdAt   DateTime @default(now())
+  shortCode   String      @unique
+  clicks      Int         @default(0)
+  createdAt   DateTime    @default(now())
+
+  analytics   Analytics[]
 }
 
+model Analytics {
+  id Int @id @default(autoincrement())
+  shortCode String
+  browser   String?
+  device    String?
+  createdAt DateTime @default(now())
+
+  url Url @relation(fields: [shortCode], references: [shortCode])
+}

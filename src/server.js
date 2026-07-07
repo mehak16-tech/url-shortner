@@ -1,12 +1,16 @@
-const { redirectUrl } = require("./controllers/url.controller");
 require("dotenv").config();
 
 const app = require("./app");
+const { connectRedis } = require("./config/redis");
 
 const PORT = process.env.PORT || 3000;
 
-app.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
-});
+const startServer = async () => {
+    await connectRedis();
 
-app.get("/:shortCode", redirectUrl);
+    app.listen(PORT, () => {
+        console.log(`Server running on port ${PORT}`);
+    });
+};
+
+startServer();

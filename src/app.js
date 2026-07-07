@@ -1,6 +1,7 @@
 const express = require("express");
 const cors = require("cors");
 const urlRoutes = require("./routes/url.routes");
+const { redirectUrl } = require("./controllers/url.controller");
 
 const app = express();
 
@@ -14,5 +15,6 @@ app.get("/health", (req, res) => {
 });
 
 app.use("/api/url", urlRoutes);
+app.get("/:shortCode", redirectUrl);
 
 module.exports = app;
