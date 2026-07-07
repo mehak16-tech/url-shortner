@@ -1,4 +1,5 @@
 const express = require("express");
+const rateLimiter = require("../middleware/rateLimiter");
 
 const {
     shortenUrl,
@@ -6,6 +7,9 @@ const {
 
 const router = express.Router();
 
-router.post("/shorten", shortenUrl);
-
+router.post(
+    "/shorten",
+    rateLimiter(20, 60),
+    shortenUrl
+);
 module.exports = router;

@@ -27,9 +27,14 @@ async function shortenUrl(req, res) {
         }
 
         // VALIDATE URL
-        if (!validator.isURL(originalUrl)) {
+        if (
+            !validator.isURL(originalUrl, {
+                protocols: ["http", "https"],
+                require_protocol: true,
+            })
+        ) {
             return res.status(400).json({
-                error: "Invalid URL",
+                error: "Only valid HTTP/HTTPS URLs are allowed",
             });
         }
 

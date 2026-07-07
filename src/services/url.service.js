@@ -1,7 +1,18 @@
 const prisma = require("../config/prisma");
 const { encodeBase62 } = require("../utils/base62");
 
+
 async function createShortUrl(originalUrl) {
+
+    const existingUrl = await prisma.url.findFirst({
+        where: {
+            originalUrl,
+        },
+    });
+
+    if (existingUrl) {
+        return existingUrl;
+    }
     let shortCode;
     let isUnique = false;
     let attempts = 0;
