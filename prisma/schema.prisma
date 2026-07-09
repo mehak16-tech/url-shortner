@@ -7,22 +7,40 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now())
+
+  urls      Url[]
+}
+
 model Url {
-  id Int @id @default(autoincrement())
+  id          Int      @id @default(autoincrement())
   originalUrl String
-  shortCode   String      @unique
-  clicks      Int         @default(0)
-  createdAt   DateTime    @default(now())
+  shortCode   String   @unique
+  clicks      Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  userId      Int
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   analytics   Analytics[]
 }
 
 model Analytics {
-  id Int @id @default(autoincrement())
-  shortCode String
-  browser   String?
-  device    String?
-  createdAt DateTime @default(now())
+  id         Int      @id @default(autoincrement())
+  urlId       Int
+  ipAddress   String?
+  userAgent   String?
+  country     String?
+  city        String?
+  device      String?
+  browser     String?
+  os          String?
+  createdAt   DateTime @default(now())
 
-  url Url @relation(fields: [shortCode], references: [shortCode])
+  url Url @relation(fields: [urlId], references: [id], onDelete: Cascade)
 }

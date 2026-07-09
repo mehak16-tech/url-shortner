@@ -1,53 +1,47 @@
 const prisma = require("../config/prisma");
 const { encodeBase62 } = require("../utils/base62");
 
+async function createShortUrl(originalUrl, userId) {
 
-async function createShortUrl(originalUrl) {
-
+    // Check if this user already shortened this URL
     const existingUrl = await prisma.url.findFirst({
         where: {
             originalUrl,
+            userId,
         },
     });
 
     if (existingUrl) {
         return existingUrl;
     }
-    let shortCode;
-    let isUnique = false;
-    let attempts = 0;
 
-    while (!isUnique && attempts < 10) {
-        const uniqueSeed = (Date.now() - 1700000000000) * 1000 + Math.floor(Math.random() * 1000);
-        shortCode = encodeBase62(uniqueSeed);
-
-        const existing = await prisma.url.findUnique({
-            where: { shortCode },
-        });
-
-        if (!existing) {
-            isUnique = true;
-        } else {
-            attempts++;
-        }
-    }
-
-    if (!isUnique) {
-        throw new Error("Failed to generate a unique short code after 10 attempts");
-    }
-
-    const url = await prisma.url.create({
+    // Create URL with temporary shortCode
+    const newUrl = await prisma.url.create({
         data: {
             originalUrl,
+            shortCode: "",
+            userId,
+        },
+    });
+
+    // Generate Base62 short code
+    const shortCode = encodeBase62(newUrl.id);
+
+    // Update short code
+    const updatedUrl = await prisma.url.update({
+        where: {
+            id: newUrl.id,
+        },
+        data: {
             shortCode,
         },
     });
 
-    return url;
+    return updatedUrl;
 }
 
 async function getUrlByShortCode(shortCode) {
-    return await prisma.url.findUnique({
+    return prisma.url.findUnique({
         where: {
             shortCode,
         },
@@ -67,8 +61,47 @@ async function incrementClicks(shortCode) {
     });
 }
 
+async function getUserUrls(userId) {
+    return prisma.url.findMany({
+        where: {
+            userId,
+        },
+        orderBy: {
+            createdAt: "desc",
+        },
+        select: {
+            id: true,
+            originalUrl: true,
+            shortCode: true,
+            clicks: true,
+            createdAt: true,
+        },
+    });
+}
+
+
+async function deleteUserUrl(urlId, userId) {
+    const url = await prisma.url.findFirst({
+        where: {
+            id: Number(urlId),
+            userId,
+        },
+    });
+
+    if (!url) {
+        throw new Error("URL not found or unauthorized");
+    }
+
+    await prisma.url.delete({
+        where: {
+            id: Number(urlId),
+        },
+    });
+}
 module.exports = {
     createShortUrl,
     getUrlByShortCode,
     incrementClicks,
+    getUserUrls,
+    deleteUserUrl
 };

@@ -7,6 +7,8 @@ const {
     createShortUrl,
     getUrlByShortCode,
     incrementClicks,
+    getUserUrls,
+    deleteUserUrl,
 } = require("../services/url.service");
 
 const {
@@ -39,7 +41,8 @@ async function shortenUrl(req, res) {
         }
 
         // CREATE SHORT URL
-        const url = await createShortUrl(originalUrl);
+        const userId = req.user.id;
+const url = await createShortUrl(originalUrl, userId);
 
         return res.status(201).json({
             shortUrl: `http://localhost:3000/${url.shortCode}`,
@@ -54,7 +57,39 @@ async function shortenUrl(req, res) {
     }
 }
 
+async function myUrls(req, res) {
+    try {
+        const userId = req.user.id;
 
+        const urls = await getUserUrls(userId);
+
+        return res.status(200).json(urls);
+    } catch (error) {
+        console.error(error);
+
+        return res.status(500).json({
+            error: "Internal server error",
+        });
+    }
+}
+
+
+async function deleteUrl(req, res) {
+    try {
+        const { id } = req.params;
+        const userId = req.user.id;
+
+        await deleteUserUrl(id, userId);
+
+        return res.status(200).json({
+            message: "URL deleted successfully",
+        });
+    } catch (error) {
+        return res.status(404).json({
+            message: error.message,
+        });
+    }
+}
 // REDIRECT URL + REDIS CACHE + ANALYTICS
 async function redirectUrl(req, res) {
     try {
@@ -129,5 +164,7 @@ async function redirectUrl(req, res) {
 
 module.exports = {
     shortenUrl,
+    myUrls,
     redirectUrl,
+    deleteUrl,
 };
