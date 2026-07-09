@@ -1,0 +1,40 @@
+const { registerUser, loginUser } = require("../services/auth.service");
+
+async function register(req, res) {
+    try {
+        const { name, email, password } = req.body;
+
+        const user = await registerUser(name, email, password);
+
+        res.status(201).json({
+            message: "User registered successfully",
+            user,
+        });
+    } catch (error) {
+        res.status(400).json({
+            message: error.message,
+        });
+    }
+}
+
+async function login(req, res) {
+    try {
+        const { email, password } = req.body;
+
+        const result = await loginUser(email, password);
+
+        res.status(200).json({
+            message: "Login successful",
+            ...result,
+        });
+    } catch (error) {
+        res.status(401).json({
+            message: error.message,
+        });
+    }
+}
+
+module.exports = {
+    register,
+    login,
+};
