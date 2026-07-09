@@ -17,9 +17,10 @@ const {
 
 
 // CREATE SHORT URL
+// CREATE SHORT URL
 async function shortenUrl(req, res) {
     try {
-        const { originalUrl } = req.body;
+        const { originalUrl, customAlias } = req.body;
 
         // CHECK IF URL EXISTS
         if (!originalUrl) {
@@ -40,9 +41,24 @@ async function shortenUrl(req, res) {
             });
         }
 
+        // VALIDATE CUSTOM ALIAS
+if (
+    customAlias &&
+    !/^[a-zA-Z0-9_-]{3,30}$/.test(customAlias)
+) {
+    return res.status(400).json({
+        error: "Custom alias must be 3-30 characters and contain only letters, numbers, hyphens (-), or underscores (_).",
+    });
+}
+
         // CREATE SHORT URL
         const userId = req.user.id;
-const url = await createShortUrl(originalUrl, userId);
+
+        const url = await createShortUrl(
+            originalUrl,
+            userId,
+            customAlias
+        );
 
         return res.status(201).json({
             shortUrl: `http://localhost:3000/${url.shortCode}`,
@@ -50,6 +66,12 @@ const url = await createShortUrl(originalUrl, userId);
 
     } catch (error) {
         console.error(error);
+
+        if (error.message === "Alias already exists") {
+            return res.status(409).json({
+                error: error.message,
+            });
+        }
 
         return res.status(500).json({
             error: "Internal server error",

@@ -1,7 +1,7 @@
 const prisma = require("../config/prisma");
 const { encodeBase62 } = require("../utils/base62");
 
-async function createShortUrl(originalUrl, userId) {
+async function createShortUrl(originalUrl, userId, customAlias) {
 
     // Check if this user already shortened this URL
     const existingUrl = await prisma.url.findFirst({
@@ -13,6 +13,32 @@ async function createShortUrl(originalUrl, userId) {
 
     if (existingUrl) {
         return existingUrl;
+    }
+
+    // If user provided a custom alias
+    if (customAlias) {
+
+        // Check if alias already exists
+        const existingAlias = await prisma.url.findUnique({
+            where: {
+                shortCode: customAlias,
+            },
+        });
+
+        if (existingAlias) {
+            throw new Error("Alias already exists");
+        }
+
+        // Save URL with custom alias
+        const newUrl = await prisma.url.create({
+            data: {
+                originalUrl,
+                shortCode: customAlias,
+                userId,
+            },
+        });
+
+        return newUrl;
     }
 
     // Create URL with temporary shortCode
@@ -39,7 +65,6 @@ async function createShortUrl(originalUrl, userId) {
 
     return updatedUrl;
 }
-
 async function getUrlByShortCode(shortCode) {
     return prisma.url.findUnique({
         where: {
