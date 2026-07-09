@@ -1,0 +1,61 @@
+/* App-specific custom Tailwind overrides or styles */
+
+@media (max-height: 800px) {
+	.home-screen {
+		justify-content: flex-start;
+		padding-top: 0.75rem;
+		padding-bottom: 0.75rem;
+	}
+
+	.home-screen .home-content {
+		padding-top: 0.25rem;
+		padding-bottom: 0.25rem;
+	}
+
+	.home-screen .home-badge,
+	.home-screen .home-actions,
+	.home-screen .home-copy {
+		display: none;
+	}
+
+	.home-screen .home-title {
+		font-size: clamp(1.5rem, 3.6vw, 2.25rem);
+		line-height: 1.05;
+		margin-bottom: 0.25rem;
+	}
+
+	.home-screen .home-title-break {
+		display: none;
+	}
+
+	.home-screen .home-card {
+		padding: 0.75rem;
+		border-radius: 1.1rem;
+	}
+
+	.home-screen .home-form {
+		gap: 0.5rem;
+	}
+
+	.home-screen .home-field {
+		gap: 0.15rem;
+	}
+
+	.home-screen .input-label {
+		font-size: 0.65rem;
+	}
+
+	.home-screen .input-field {
+		padding-top: 0.45rem;
+		padding-bottom: 0.45rem;
+	}
+
+	.home-screen .input-description {
+		display: none;
+	}
+
+	.home-screen .home-form button {
+		padding-top: 0.7rem;
+		padding-bottom: 0.7rem;
+	}
+}
