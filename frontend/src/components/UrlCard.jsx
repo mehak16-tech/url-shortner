@@ -8,8 +8,7 @@ const UrlCard = ({ url, onDelete, onDeleteLoading }) => {
   const navigate = useNavigate();
 
   // The backend shortCode redirects go to http://localhost:3000/:shortCode
-  const shortUrl = `http://localhost:3000/${url.shortCode}`;
-
+  const shortUrl = `${import.meta.env.VITE_BACKEND_URL}/${url.shortCode}`;
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(shortUrl);
