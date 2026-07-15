@@ -42,14 +42,14 @@ async function shortenUrl(req, res) {
         }
 
         // VALIDATE CUSTOM ALIAS
-if (
-    customAlias &&
-    !/^[a-zA-Z0-9_-]{3,30}$/.test(customAlias)
-) {
-    return res.status(400).json({
-        error: "Custom alias must be 3-30 characters and contain only letters, numbers, hyphens (-), or underscores (_).",
-    });
-}
+        if (
+            customAlias &&
+            !/^[a-zA-Z0-9_-]{3,30}$/.test(customAlias)
+        ) {
+            return res.status(400).json({
+                error: "Custom alias must be 3-30 characters and contain only letters, numbers, hyphens (-), or underscores (_).",
+            });
+        }
 
         // CREATE SHORT URL
         const userId = req.user.id;
@@ -61,9 +61,8 @@ if (
         );
 
         return res.status(201).json({
-            shortUrl: `http://localhost:3000/${url.shortCode}`,
+            shortUrl: `${process.env.BASE_URL}/${url.shortCode}`,
         });
-
     } catch (error) {
         console.error(error);
 
